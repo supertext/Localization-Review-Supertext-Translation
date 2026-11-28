@@ -1,8 +1,9 @@
 import { createHash } from 'node:crypto';
 import { db } from './db';
-import { apiError } from './http';
+import { apiError, problem } from './http';
 
 export const AUTH_PREFIX = 'Supertext-Auth-Key ';
+export const BEARER = 'Bearer ';
 
 export interface Caller {
   /** The API key exactly as the integration sent it, forwarded to Supertext. Never stored or logged. */
@@ -27,6 +28,17 @@ export function readCaller(req: Request): Caller | Response {
   if (!auth.startsWith(AUTH_PREFIX)) return apiError(400, 'INVALID_AUTHORIZATION_HEADER');
   const key = auth.slice(AUTH_PREFIX.length).trim();
   if (!/^\S{1,500}$/.test(key)) return apiError(401, 'UNAUTHORIZED');
+  return { key, tenant: fingerprint(key), userAgent: (req.headers.get('user-agent') ?? '').slice(0, 300) };
+}
+
+/**
+ * Reads the caller of an API v2 request (`Authorization: Bearer <key>`). Missing or malformed
+ * headers get 401 in the platform API's problem shape, as Supertext answers them.
+ */
+export function readCallerV2(req: Request): Caller | Response {
+  const auth = req.headers.get('authorization') ?? '';
+  const key = auth.startsWith(BEARER) ? auth.slice(BEARER.length).trim() : '';
+  if (!/^\S{1,500}$/.test(key)) return problem(401, 'api_key_invalid', 'The API key is missing, invalid, revoked or expired.');
   return { key, tenant: fingerprint(key), userAgent: (req.headers.get('user-agent') ?? '').slice(0, 300) };
 }
 

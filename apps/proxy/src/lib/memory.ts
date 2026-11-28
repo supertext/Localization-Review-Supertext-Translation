@@ -24,6 +24,17 @@ export function segmentKey(scope: PairScope, sourceHtml: string): string {
     .digest('hex');
 }
 
+/**
+ * The memory key of a source segment sent through API v2's text endpoint. A glossary changes the
+ * translation, so it is part of the key (as a canonical JSON object, terms sorted).
+ */
+export function segmentKeyV2(scope: PairScope, sourceHtml: string, glossary: Readonly<Record<string, string>> | null): string {
+  const terms = glossary ? Object.entries(glossary).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)) : [];
+  return createHash('sha256')
+    .update(JSON.stringify(['v2', scope.tenant, scope.sourceLang, scope.targetLang, scope.politeness, terms, normalizeSegmentHtml(sourceHtml)]))
+    .digest('hex');
+}
+
 /** What the proxy serves per key, for the keys that are in the memory. */
 export async function servedTranslations(keys: readonly string[]): Promise<Map<string, string>> {
   const unique = [...new Set(keys)];

@@ -17,8 +17,8 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      // Pages only: not the API for plugins (/v1) and the extension (/api), Next's static files or the public files.
-      source: '/((?!api/|v1/|health|_next/static|_next/image|fonts/|favicon|supertext-logo).*)',
+      // Pages only: not the API for plugins (/v1, /v2) and the extension (/api), Next's static files or the public files.
+      source: '/((?!api/|v1/|v2/|health|_next/static|_next/image|fonts/|favicon|supertext-logo).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

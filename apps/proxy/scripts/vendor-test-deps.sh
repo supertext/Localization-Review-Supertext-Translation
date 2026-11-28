@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Copies the test dependencies from Supertext-API-SDK-Guide into test/:
-#   test/stand-in/stand-in.mjs   the stand-in for the Supertext API
+#   test/stand-in/stand-in.mjs   the stand-in for the Supertext API (v1)
+#   test/stand-in/stand-in-v2.mjs  the stand-in for Supertext's platform API (v2)
 #   test/spec/languages.json     the language list it reads
 #   test/sdk/                    the TypeScript SDK's sources (the client the plugins use)
 # Usage: scripts/vendor-test-deps.sh [commit-or-branch]   (default main)
@@ -20,7 +21,7 @@ fi
 commit="$(git -C "$src" rev-parse --short HEAD)"
 rm -rf "$here/test/stand-in" "$here/test/spec" "$here/test/sdk"
 mkdir -p "$here/test/stand-in" "$here/test/spec" "$here/test/sdk"
-cp "$src/stand-in/stand-in.mjs" "$here/test/stand-in/"
+cp "$src/stand-in/stand-in.mjs" "$src/stand-in/stand-in-v2.mjs" "$here/test/stand-in/"
 cp "$src/spec/languages.json" "$here/test/spec/"
 cp -r "$src/sdk/typescript/src/." "$here/test/sdk/"
 cp "$src/LICENSE" "$here/test/sdk/LICENSE"

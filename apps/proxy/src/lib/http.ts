@@ -15,6 +15,17 @@ export function apiError(status: number, errorCode: string, extra: Record<string
   return json(status, { error_code: errorCode, ...extra });
 }
 
+/**
+ * An error in the shape of Supertext's platform API (API v2): `application/problem+json` with
+ * `type`, `title`, `status`, `detail` and `code`.
+ */
+export function problem(status: number, code: string, detail: string): Response {
+  return new Response(JSON.stringify({ type: `urn:supertext:error:${code}`, title: code.replace(/_/g, ' '), status, detail, code }), {
+    status,
+    headers: { 'Content-Type': 'application/problem+json', ...NO_STORE },
+  });
+}
+
 /** CORS for the review API: token in the Authorization header, no cookies, so any origin may call it. */
 export const CORS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
@@ -85,13 +96,15 @@ export async function readJson(req: Request, max: number): Promise<unknown | nul
  * Supertext SDK reports as "service unavailable". The error itself goes to
  * the log, never to the caller.
  */
-export function guarded<A extends unknown[]>(kind: 'v1' | 'review', handler: (...args: A) => Promise<Response>) {
+export function guarded<A extends unknown[]>(kind: 'v1' | 'v2' | 'review', handler: (...args: A) => Promise<Response>) {
   return async (...args: A): Promise<Response> => {
     try {
       return await handler(...args);
     } catch (error) {
       console.error('proxy: %s request failed:', kind, error instanceof Error ? error.message : 'unknown error');
-      return kind === 'v1' ? apiError(503, 'SERVICE_UNAVAILABLE') : reviewError(503, 'unavailable');
+      if (kind === 'v1') return apiError(503, 'SERVICE_UNAVAILABLE');
+      if (kind === 'v2') return problem(503, 'service_unavailable', 'The review service is unavailable.');
+      return reviewError(503, 'unavailable');
     }
   };
 }
