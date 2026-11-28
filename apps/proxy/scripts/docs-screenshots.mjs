@@ -66,6 +66,11 @@ await translate(PAGE.slice(0, 2), 'de-CH');
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+// Anything the Content-Security-Policy blocks fails the run (a page would be broken in production).
+const blocked = [];
+page.on('console', (message) => {
+  if (/Content.Security.Policy/i.test(message.text())) blocked.push(`${page.url()}: ${message.text()}`);
+});
 const shot = async (name, locator) => {
   await (locator ?? page.locator('main')).screenshot({ path: new URL(name, OUT).pathname });
   console.log(`docs/images/${name}`);
@@ -125,3 +130,7 @@ await page.waitForSelector('dl.facts');
 await shot('review-link.png', page.locator('main .card'));
 
 await browser.close();
+if (blocked.length) {
+  console.error(`Blocked by the Content-Security-Policy:\n${blocked.join('\n')}`);
+  process.exit(1);
+}
