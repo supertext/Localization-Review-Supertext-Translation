@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 
+- **security.txt:** `/.well-known/security.txt` says where to report a vulnerability (RFC 9116).
 - **Security scan:** Semgrep in CI (weekly and on code changes); Dependabot waits 7 days before proposing a new release.
 - **CSP reports:** what the Content-Security-Policy blocks in a browser is reported to Supertext Plugin Health, so a page broken by the policy shows up the same day.
 - **Security headers:** the staff and review pages send a strict Content-Security-Policy (scripts only with a per-request nonce, no framing, forms only to the proxy), HSTS and a `Permissions-Policy`.
