@@ -1,5 +1,5 @@
 # Supertext translation proxy (apps/proxy) — production image (Railway). Build from the repo root.
-FROM node:22-bookworm-slim AS build
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS build
 WORKDIR /repo
 ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json package-lock.json ./
@@ -10,7 +10,7 @@ COPY packages/shared packages/shared
 COPY apps/proxy apps/proxy
 RUN npm run build --workspace apps/proxy
 
-FROM node:22-bookworm-slim
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=8080 HOSTNAME=0.0.0.0
 # The standalone build keeps the monorepo layout: apps/proxy/server.js next to a pruned node_modules.
