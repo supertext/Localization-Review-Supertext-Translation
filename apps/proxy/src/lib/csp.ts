@@ -4,6 +4,9 @@
  * fonts and images from the app (style attributes allowed: React's `style={…}`); no plugins, no other
  * <base>, forms only to the app, never inside a frame.
  */
+/** Where browsers report what the policy blocked: Supertext Plugin Health. */
+export const CSP_REPORT_URL = 'https://pluginhealth.supertext.com/api/v1/csp-report';
+
 export function contentSecurityPolicy(nonce: string, dev = false): string {
   return [
     "default-src 'self'",
@@ -16,6 +19,9 @@ export function contentSecurityPolicy(nonce: string, dev = false): string {
     "base-uri 'none'",
     "form-action 'self'",
     "frame-ancestors 'none'",
+    // Violations go to Supertext Plugin Health's collector (its CSP reports page).
+    `report-uri ${CSP_REPORT_URL}`,
+    'report-to csp',
   ].join('; ');
 }
 

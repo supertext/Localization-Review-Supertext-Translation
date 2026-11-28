@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { contentSecurityPolicy, newNonce } from '@/lib/csp';
+import { CSP_REPORT_URL, contentSecurityPolicy, newNonce } from '@/lib/csp';
 
 /** A fresh nonce and the Content-Security-Policy for every page (Next.js adds the nonce to its scripts). */
 export function proxy(request: NextRequest) {
@@ -10,6 +10,7 @@ export function proxy(request: NextRequest) {
   headers.set('Content-Security-Policy', csp);
   const response = NextResponse.next({ request: { headers } });
   response.headers.set('Content-Security-Policy', csp);
+  response.headers.set('Reporting-Endpoints', `csp="${CSP_REPORT_URL}"`);
   return response;
 }
 
