@@ -147,6 +147,7 @@ export async function createJob(req: Request, caller: Caller): Promise<Response>
     const refused = await verifyKey(caller);
     if (refused) return refused;
   } else {
+    // nosemgrep: raw-html-format -- the customer's own HTML segments reassembled for the Supertext upload, never served to a browser
     const document = mode === 'full' ? html : HEAD + missing.map((s) => html.slice(s.start, s.end)).join('\n') + '\n' + TAIL;
     const r = await tryUpstream(() => upstream.upload(caller.key, caller.userAgent, fields, document));
     if (r instanceof Response) return r;
@@ -178,6 +179,7 @@ export async function createJob(req: Request, caller: Caller): Promise<Response>
 }
 
 async function loadJob(id: string, caller: Caller): Promise<JobRow | null> {
+  // nosemgrep: regex_dos -- anchored fixed-length pattern on a short ID
   if (!/^[0-9a-f]{32}$/.test(id)) return null;
   const [row] = await db()<JobRow[]>`
     SELECT * FROM jobs WHERE id = ${id} AND tenant = ${caller.tenant}

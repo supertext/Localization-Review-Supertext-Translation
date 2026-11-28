@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 
+- **Security scan:** Semgrep in CI (weekly and on code changes); Dependabot waits 7 days before proposing a new release.
 - **Security headers:** the staff and review pages send a strict Content-Security-Policy (scripts only with a per-request nonce, no framing, forms only to the proxy), HSTS and a `Permissions-Policy`.
 - **Translation proxy** (`apps/proxy`): speaks the Supertext AI file translation API v1 under `/v1/`, so plugins switch by changing their API URL; the integration tests drive it with the Supertext SDK's own client. The plugin's API key is forwarded to Supertext and never stored; its SHA-256 fingerprint is the tenant.
 - **Translation memory:** every segment (`data-st-id` element) is stored per tenant, language pair and politeness with the AI translation as first received. Repeats are answered from the memory without a Supertext call; documents with some new texts upload only those (or the whole document when it has text outside segments). Supertext's errors reach the plugin unchanged. Before answering from the memory alone, the key is rechecked with Supertext at least every 10 minutes.

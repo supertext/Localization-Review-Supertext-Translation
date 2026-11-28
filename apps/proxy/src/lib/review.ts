@@ -90,6 +90,7 @@ function summary(r: SegmentRow): SegmentSummary {
   };
 }
 
+// nosemgrep: node_md5 -- not for security: matches the md5() index in Postgres; the texts are compared in full right after
 const md5 = (s: string) => createHash('md5').update(s, 'utf8').digest('hex');
 
 /** Source-language filter: the site's source language, plus segments whose source Supertext detected. */
@@ -134,6 +135,7 @@ export async function match(req: Request, ctx: ReviewContext): Promise<Response>
 }
 
 async function loadSegment(id: string, ctx: ReviewContext): Promise<SegmentRow | null> {
+  // nosemgrep: regex_dos -- anchored pattern of at most 16 digits
   if (!/^[1-9][0-9]{0,15}$/.test(id)) return null;
   const langs = sourceLangs(ctx.site);
   const sql = db();

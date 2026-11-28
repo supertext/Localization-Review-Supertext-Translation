@@ -166,6 +166,7 @@ export function tokenize(html: string, emit: (t: Token) => void): void {
     i = textStart = j
     if (RAW_TEXT.has(name) && !selfClosing) {
       // Content up to `</name` followed by whitespace, `/` or `>` (case-insensitive), or the end.
+      // nosemgrep: detect-non-literal-regexp -- name is one of the fixed RAW_TEXT tag names; linear pattern
       const re = new RegExp(`</${name}(?=[\\t\\n\\f\\r />])`, 'gi')
       re.lastIndex = j
       const m = re.exec(html)

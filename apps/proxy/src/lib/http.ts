@@ -90,7 +90,7 @@ export function guarded<A extends unknown[]>(kind: 'v1' | 'review', handler: (..
     try {
       return await handler(...args);
     } catch (error) {
-      console.error(`proxy: ${kind} request failed:`, error instanceof Error ? error.message : 'unknown error');
+      console.error('proxy: %s request failed:', kind, error instanceof Error ? error.message : 'unknown error');
       return kind === 'v1' ? apiError(503, 'SERVICE_UNAVAILABLE') : reviewError(503, 'unavailable');
     }
   };
