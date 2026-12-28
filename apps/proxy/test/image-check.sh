@@ -56,7 +56,9 @@ submitted() {
 start
 code=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/")
 [[ "$code" == "307 $BASE/login" ]] || { echo "expected a redirect to /login, got: $code"; exit 1; }
-curl -fsS "$BASE/login" | grep -q 'name="password"' || { echo "login page has no password field"; exit 1; }
+# Not `curl | grep -q`: grep closes the pipe at the first match, curl then fails (23) and pipefail with it.
+login=$(curl -fsS "$BASE/login")
+grep -qF 'name="password"' <<< "$login" || { echo "login page has no password field"; exit 1; }
 
 out=$(translate)
 grep -qF 'Willkommen in unserem Shop' <<< "$out" || { echo "translation missing: $out"; exit 1; }
