@@ -18,6 +18,9 @@ PORT=$STAND_IN_PORT STAND_IN_SAMPLES="$here/fixtures" node "$here/stand-in/stand
 stand_in=$!
 trap 'kill $stand_in 2>/dev/null || true' EXIT
 
+# As a GitHub annotation, so the reason is visible on the check without opening the log.
+fail() { echo "::error title=Image check::${1//$'\n'/%0A}"; exit 1; }
+
 start() {
   docker rm -f review-proxy >/dev/null 2>&1 || true
   docker run -d --name review-proxy --network host \
@@ -29,7 +32,7 @@ start() {
     if curl -fsS "$BASE/health" >/dev/null 2>&1; then return 0; fi
     sleep 1
   done
-  echo "the proxy did not become healthy"; return 1
+  fail "the proxy did not become healthy"
 }
 
 doc="$(mktemp)"
@@ -55,24 +58,24 @@ submitted() {
 
 start
 code=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$BASE/")
-[[ "$code" == "307 $BASE/login" ]] || { echo "expected a redirect to /login, got: $code"; exit 1; }
+[[ "$code" == "307 $BASE/login" ]] || fail "expected a redirect to /login, got: $code"
 # Not `curl | grep -q`: grep closes the pipe at the first match, curl then fails (23) and pipefail with it.
 login=$(curl -fsS "$BASE/login")
-grep -qF 'name="password"' <<< "$login" || { echo "login page has no password field"; exit 1; }
+grep -qF 'name="password"' <<< "$login" || fail "login page has no password field"
 
 out=$(translate)
-grep -qF 'Willkommen in unserem Shop' <<< "$out" || { echo "translation missing: $out"; exit 1; }
-[[ "$(submitted)" == 1 ]] || { echo "expected 1 upload to Supertext"; exit 1; }
+grep -qF 'Willkommen in unserem Shop' <<< "$out" || fail "translation missing: $out"
+[[ "$(submitted)" == 1 ]] || fail "expected 1 upload to Supertext"
 
 # Second start: migrations are a no-op, the memory is still there and answers the repeat.
 start
 out=$(translate)
-grep -qF 'Willkommen in unserem Shop' <<< "$out" || { echo "translation from the memory missing: $out"; exit 1; }
-[[ "$(submitted)" == 1 ]] || { echo "the repeat went to Supertext again"; exit 1; }
+grep -qF 'Willkommen in unserem Shop' <<< "$out" || fail "translation from the memory missing: $out"
+[[ "$(submitted)" == 1 ]] || fail "the repeat went to Supertext again"
 logs=$(docker logs review-proxy 2>&1)
-grep -qF 'migrate: database is up to date' <<< "$logs" || { echo "no migration message in the log"; exit 1; }
+grep -qF 'migrate: database is up to date' <<< "$logs" || fail "no migration message in the log"
 for secret in "$PASSWORD" "$SECRET" "$KEY"; do
-  if grep -qF "$secret" <<< "$logs"; then echo "a secret appears in the log"; exit 1; fi
+  if grep -qF "$secret" <<< "$logs"; then fail "a secret appears in the log"; fi
 done
 
 echo "image check passed"
